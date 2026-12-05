@@ -1,185 +1,113 @@
-<html><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>微信模拟器 Pro</title>
-  <style>
-    :root { --bg: #ededed; --surface: #ffffff; --text: #191919; --text-sub: #888888; --bubble-me: #95ec69; --bubble-you: #ffffff; --line: #e5e5e5; --nav: #f7f7f7; --green: #07c160; }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: -apple-system, "PingFang SC", sans-serif; }
-    body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
-    ::-webkit-scrollbar { display: none; }
-    svg { width: 24px; height: 24px; fill: currentColor; }
-    .svg-l { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-
-    .page { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.1, 0.7, 0.1, 1); z-index: 10; }
-    .page.active { transform: translateX(0); }
-    #main { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; }
-    .tab { flex: 1; overflow-y: auto; display: none; padding-bottom: 10px; }
-    .tab.active { display: block; }
-
-    .hd { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: var(--bg); flex-shrink: 0; border-bottom: 1px solid var(--line); position: relative; }
-    .hd-t { font-size: 17px; font-weight: 500; position: absolute; left: 50%; transform: translateX(-50%); }
-    .more-icon { width: 28px; height: 24px; display: flex; align-items: center; justify-content: flex-end; gap: 3px; cursor: pointer; }
-    .more-icon i { width: 5px; height: 5px; border-radius: 50%; background: var(--text); display: block; }
-
-    .item { display: flex; padding: 12px 16px; gap: 12px; border-bottom: 1px solid var(--line); align-items: center; background: var(--surface); }
-    .avt { width: 48px; height: 48px; border-radius: 6px; background: #ddd; display: flex; justify-content: center; align-items: center; position: relative; flex-shrink: 0; overflow: hidden; }
-    .avt img { width: 100%; height: 100%; object-fit: cover; }
-    .inf { flex: 1; overflow: hidden; }
-    .nm { font-size: 16px; margin-bottom: 4px; }
-    .msg { font-size: 13px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    
-    .tb { height: 54px; background: var(--nav); border-top: 1px solid var(--line); display: flex; padding-bottom: env(safe-area-inset-bottom); flex-shrink: 0; }
-    .tb-i { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 10px; color: var(--text-sub); cursor: pointer; }
-    .tb-i.on { color: var(--green); }
-
-    /* 聊天界面 */
-    .chat-l { flex: 1; overflow-y: auto; padding: 16px 12px; display: flex; flex-direction: column; gap: 14px; background: var(--bg); }
-    .time-tag { text-align: center; font-size: 12px; color: #999; margin: 10px 0; }
-    .row { display: flex; gap: 8px; align-items: flex-start; }
-    .row.me { flex-direction: row-reverse; }
-    .c-avt { width: 36px; height: 36px; border-radius: 4px; background: #ccc; flex-shrink: 0; overflow: hidden;}
-    .c-avt img { width: 100%; height: 100%; object-fit: cover;}
-    
-    /* 气泡 */
-    .bub { padding: 9px 12px; border-radius: 4px; font-size: 15px; line-height: 1.45; word-break: break-all; position: relative; max-width: 65%; cursor: pointer; }
-    .me .bub { background: var(--bubble-me); color: #111; }
-    .you .bub { background: var(--bubble-you); border: 1px solid var(--line); color: var(--text); }
-    .quote { background: #f0f0f0; padding: 5px 8px; border-radius: 4px; font-size: 12px; color: #888; margin-bottom: 6px; display: block; line-height: 1.4; }
-    .me .bub::before { content: ''; position: absolute; top: 12px; right: -5px; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 5px solid var(--bubble-me); }
-    .you .bub::before { content: ''; position: absolute; top: 12px; left: -5px; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-right: 5px solid var(--bubble-you); }
-
-    /* 底部输入 */
-    .chat-in { padding: 10px 12px; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: center; background: var(--nav); padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
-    .in-put { flex: 1; height: 38px; border: none; background: var(--surface); border-radius: 4px; padding: 0 10px; font-size: 15px; outline: none; }
-    .btn-s { background: var(--green); color: #fff; padding: 6px 14px; border-radius: 4px; border: none; display: none; font-size: 14px;}
-    .has .btn-s { display: block; }
-    .has .btn-e { display: none; }
-
-    /* 悬浮控制台 (核心设定) */
-    .panel { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top-left-radius: 16px; border-top-right-radius: 16px; padding: 20px; z-index: 999; transform: translateY(100%); transition: 0.3s; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); }
-    .panel.show { transform: translateY(0); }
-    .panel h3 { font-size: 16px; margin-bottom: 12px; display: flex; justify-content: space-between;}
-    .panel h3 span { color: var(--text-sub); cursor: pointer; font-size: 14px;}
-    .panel textarea { width: 100%; height: 120px; border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-size: 14px; outline: none; resize: none; margin-bottom: 10px;}
-    .panel button { width: 100%; background: var(--green); color: #fff; padding: 12px; border: none; border-radius: 6px; font-size: 16px; cursor: pointer;}
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="一个干净、现代、响应式的网页起始模板" />
+  <title>我的网页</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-
-<div id="main">
-  <div class="tab active" id="t-wechat">
-    <div class="hd"><span class="hd-t-l">微信(1)</span></div>
-    <div class="item" onclick="openC()">
-      <div class="avt"><img src="https://api.dicebear.com/7.x/adventurer/svg?seed=brother"></div>
-      <div class="inf"><div class="nm">哥</div><div class="msg">在吗在吗</div></div>
+  <!-- 顶部导航 -->
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="#" class="logo">LOGO</a>
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#home">首页</a></li>
+          <li><a href="#features">特性</a></li>
+          <li><a href="#about">关于</a></li>
+          <li><a href="#contact">联系</a></li>
+        </ul>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" aria-label="切换菜单">
+        <span></span><span></span><span></span>
+      </button>
     </div>
-  </div>
-  <div class="tab" id="t-me">
-    <div class="hd"><span class="hd-t">我</span></div>
-    <div class="item" onclick="showPanel()">
-      <div class="avt" style="background:#4b92f9; color:#fff; font-size:20px;">⚙️</div>
-      <div class="inf"><div class="nm">核心设定 (词卡库)</div></div>
+  </header>
+
+  <main>
+    <!-- 首屏横幅 -->
+    <section id="home" class="hero">
+      <div class="container">
+        <h1>欢迎来到我的网页</h1>
+        <p class="subtitle">这是一个由 index.html、styles.css、app.js 组成的简洁起始模板。</p>
+        <div class="hero-actions">
+          <a href="#features" class="btn btn-primary">了解更多</a>
+          <button id="greetBtn" class="btn btn-secondary">打个招呼</button>
+          <a href="webpage-template.zip" class="btn btn-secondary" download>⬇ 下载全部文件 (ZIP)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 特性区 -->
+    <section id="features" class="section">
+      <div class="container">
+        <h2>核心特性</h2>
+        <div class="card-grid">
+          <article class="card">
+            <div class="card-icon">🚀</div>
+            <h3>快速</h3>
+            <p>轻量的三文件结构，加载迅速，易于维护。</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">📱</div>
+            <h3>响应式</h3>
+            <p>适配桌面、平板和手机等多种屏幕尺寸。</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">🎨</div>
+            <h3>现代设计</h3>
+            <p>采用 CSS 变量与栅格布局，风格统一美观。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 关于区 -->
+    <section id="about" class="section section-alt">
+      <div class="container">
+        <h2>关于这个模板</h2>
+        <p>
+          本模板使用纯 HTML、CSS 和 JavaScript 构建，无需任何框架或构建工具。
+          你可以直接编辑这三个文件，快速搭建自己的网页。
+        </p>
+      </div>
+    </section>
+
+    <!-- 联系区 -->
+    <section id="contact" class="section">
+      <div class="container">
+        <h2>联系我</h2>
+        <form class="contact-form" id="contactForm">
+          <div class="form-row">
+            <label for="name">姓名</label>
+            <input type="text" id="name" name="name" placeholder="请输入姓名" required />
+          </div>
+          <div class="form-row">
+            <label for="email">邮箱</label>
+            <input type="email" id="email" name="email" placeholder="请输入邮箱" required />
+          </div>
+          <div class="form-row">
+            <label for="message">留言</label>
+            <textarea id="message" name="message" rows="4" placeholder="请输入留言内容" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">发送</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; <span id="year"></span> 我的网页. 保留所有权利.</p>
     </div>
-  </div>
+  </footer>
 
-  <div class="tb">
-    <div class="tb-i on" onclick="sw('wechat',this)"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg><span>微信</span></div>
-    <div class="tb-i" onclick="sw('me',this)"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg><span>我</span></div>
-  </div>
-</div>
+  <!-- 消息提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div class="page" id="p-chat">
-  <div class="hd">
-    <div style="font-size:22px;cursor:pointer;" onclick="closeP('p-chat')">‹</div>
-    <span class="hd-t">哥</span>
-    <div class="more-icon"><i></i><i></i><i></i></div>
-  </div>
-  <div class="chat-l" id="msgs"></div>
-  <div class="chat-in" id="in-b">
-    <input type="text" class="in-put" id="in-p" placeholder="输入..." oninput="chk()" onkeydown="if(event.key==='Enter')snd()">
-    <button class="btn-s" onclick="snd()">发送</button>
-  </div>
-</div>
-
-<!-- 悬浮控制台 -->
-<div class="panel" id="ctrl-panel">
-  <h3>回复词卡库 <span onclick="hidePanel()">完成</span></h3>
-  <textarea id="lib-input" placeholder="每行一句话，对方会从这里随机抽取回复..."></textarea>
-  <button onclick="saveLib()">保存词卡库</button>
-</div>
-
-<script>
-let sw_ = (id,e)=>{ document.querySelectorAll('.tb-i').forEach(t=>t.classList.remove('on')); e.classList.add('on'); document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); document.getElementById('t-'+id).classList.add('active'); };
-let openC = ()=> document.getElementById('p-chat').classList.add('active');
-let closeP = (id)=> document.getElementById(id).classList.remove('active');
-
-let history = [];
-const myAvatar = "https://api.dicebear.com/7.x/adventurer/svg?seed=girl";
-const youAvatar = "https://api.dicebear.com/7.x/adventurer/svg?seed=brother";
-
-// 词卡库（默认）
-let replyLib = ["在吗在吗", "发了", "？", "你好呀", "干嘛"];
-
-function draw() {
-  let box = document.getElementById('msgs');
-  box.innerHTML = `<div class="time-tag">5月17日 16:39</div>`;
-  history.forEach((m, i) => {
-    let quoteHtml = m.quote ? `<div class="quote">${m.quote}</div>` : '';
-    // 点击“我”发的消息，可以存入词库
-    let clickEvent = m.f === 'me' ? `onclick="saveToLib('${m.t}')"` : '';
-    box.innerHTML += `
-      <div class="row ${m.f}">
-        <div class="c-avt"><img src="${m.f==='me'?myAvatar:youAvatar}"></div>
-        <div class="bub" ${clickEvent}>${quoteHtml}${m.t}</div>
-      </div>`;
-  });
-  box.scrollTop = box.scrollHeight;
-}
-
-function chk() { document.getElementById('in-b').classList.toggle('has', document.getElementById('in-p').value.trim().length > 0); }
-
-function snd() {
-  let i = document.getElementById('in-p'); let v = i.value.trim(); if(!v) return;
-  history.push({f:'me', t:v}); i.value=''; chk(); draw();
-  
-  // 延迟回复逻辑
-  setTimeout(() => {
-    let rep = replyLib[Math.floor(Math.random() * replyLib.length)];
-    history.push({f:'you', t:rep, quote: Math.random()>0.7 ? '9分：'+v : null});
-    draw();
-  }, 1500);
-}
-
-// 词卡库控制台
-function showPanel(){ 
-  document.getElementById('lib-input').value = replyLib.join('\n'); 
-  document.getElementById('ctrl-panel').classList.add('show'); 
-}
-function hidePanel(){ document.getElementById('ctrl-panel').classList.remove('show'); }
-function saveLib(){
-  let txt = document.getElementById('lib-input').value;
-  replyLib = txt.split('\n').map(s=>s.trim()).filter(Boolean);
-  hidePanel(); alert('词卡库已更新！');
-}
-// 快捷加卡
-function saveToLib(txt){
-  if(confirm('要将这句话存入对方的回复库吗？')){
-    if(!replyLib.includes(txt)) replyLib.push(txt);
-    alert('已存入！');
-  }
-}
-
-// 初始化剧情
-history = [{f:'me', t:'哦'}, {f:'me', t:'你发抖音啊'}, {f:'you', t:'发了'}, {f:'you', t:'?', quote:'9分：你发抖音啊'}, {f:'me', t:'干嘛'}];
-draw();
-</script>
+  <script src="app.js"></script>
 </body>
-</html>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <title>手机编程</title>
-    <body>
-      欢迎使用手机编程APP
-    </body>
 </html>
