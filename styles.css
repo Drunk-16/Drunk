@@ -164,6 +164,47 @@ body {
   transform: translateY(-2px);
 }
 
+/* ===== 源文件下载栏 ===== */
+.download-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.download-label {
+  font-size: 0.9rem;
+  color: var(--color-text-light);
+}
+
+.btn-download {
+  display: inline-block;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  background: #fff;
+  border: 1px dashed var(--color-border);
+  border-radius: 8px;
+  text-decoration: none;
+  transition: border-color var(--transition), color var(--transition),
+    transform var(--transition);
+}
+
+.btn-download:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+.btn-download-zip {
+  border-style: solid;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
 /* ===== 通用区块 ===== */
 .section {
   padding: 80px 0;
